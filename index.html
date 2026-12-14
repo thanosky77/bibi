@@ -131,6 +131,9 @@ p{margin:0;max-width:34ch}
 @keyframes fadeup{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:none}}
 #yt{position:fixed;left:50%;bottom:14px;transform:translateX(-50%);width:min(80vw,320px);aspect-ratio:16/9;z-index:6;border-radius:14px;overflow:hidden;background:#000;box-shadow:0 10px 30px rgba(0,0,0,.45);display:none}
 #yt iframe{display:block;width:100%;height:100%;border:0}
+#tap{position:absolute;top:8px;left:50%;transform:translateX(-50%);white-space:nowrap;background:var(--sun);color:var(--ink);font:600 15px/1 Fredoka,sans-serif;padding:8px 14px;border-radius:999px;pointer-events:none;box-shadow:0 3px 0 #c98a14;animation:nudge 1s ease-in-out infinite alternate}
+#tap[hidden]{display:none}
+@keyframes nudge{to{transform:translateX(-50%) translateY(4px)}}
 body.music{--yh:calc(min(80vw,320px)*.5625 + 28px)}
 body.music #yt{display:block}
 body.music .reveal,body.music #final{padding-bottom:var(--yh)}
@@ -283,8 +286,15 @@ $('#toFinal').addEventListener('click',()=>{$('#reveal').hidden=true;show('final
 /* music: YouTube player from 0:43 where embeds are allowed, a link elsewhere */
 const YTID='5qm8PH4xAss',canEmbed=/github\.io$/.test(location.hostname);
 $('#song').hidden=canEmbed;
-function startMusic(){if(!canEmbed)return;const f=document.createElement('iframe');f.src=`https://www.youtube-nocookie.com/embed/${YTID}?start=43&autoplay=1&playsinline=1&rel=0`;f.allow='autoplay; encrypted-media; picture-in-picture';f.title='In Da Club';$('#yt').replaceChildren(f);document.body.classList.add('music')}
-function stopMusic(){$('#yt').replaceChildren();document.body.classList.remove('music')}
+if(canEmbed){const s=document.createElement('script');s.src='https://www.youtube.com/iframe_api';document.head.appendChild(s)}
+let ytp=null,playing=false,tapT=0;
+function startMusic(){if(!canEmbed)return;document.body.classList.add('music');playing=false;
+  $('#yt').innerHTML='<div id="ytp"></div><div id="tap" hidden>Tap ▶ for your song 🎵</div>';
+  const make=()=>{ytp=new YT.Player('ytp',{width:'100%',height:'100%',videoId:YTID,host:'https://www.youtube-nocookie.com',playerVars:{start:43,autoplay:1,playsinline:1,rel:0},
+    events:{onReady:e=>{try{e.target.playVideo()}catch(_){}},onStateChange:e=>{if(e.data===1){playing=true;const t=$('#tap');if(t)t.hidden=true}}}})};
+  if(window.YT&&YT.Player)make();else window.onYouTubeIframeAPIReady=make;
+  clearTimeout(tapT);tapT=setTimeout(()=>{const t=$('#tap');if(!playing&&t)t.hidden=false},2500)}
+function stopMusic(){clearTimeout(tapT);try{ytp&&ytp.destroy()}catch(_){}ytp=null;$('#yt').replaceChildren();document.body.classList.remove('music')}
 
 /* flow */
 $('#open').addEventListener('click',()=>{show('game');$('#gstart').hidden=false;$('#gwin').hidden=true;caught=0;updHud()});
