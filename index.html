@@ -275,8 +275,8 @@ sky.addEventListener('click',e=>{const b=e.target.closest('.bal');if(!b||b.class
   note.textContent=C.msgs[(popped-1)%C.msgs.length];note.classList.add('bump');setTimeout(()=>note.classList.remove('bump'),200)});
 $('#toFinal').addEventListener('click',()=>{$('#reveal').hidden=true;show('final');rain(170)});
 
-/* music: song.mp3 beside the page, from 0:43, starting when the photo drops */
-const aud=$('#aud'),START=43;let noFile=false;
+/* music: song.mp3 beside the page, from 0:40, starting when the photo drops */
+const aud=$('#aud'),START=40;let noFile=false;
 aud.addEventListener('error',()=>{noFile=true});
 function seek(){try{aud.currentTime=START}catch(_){}}
 function play(){if(noFile)return;if(aud.readyState>=1)seek();else aud.addEventListener('loadedmetadata',seek,{once:true});
